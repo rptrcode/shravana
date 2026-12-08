@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def valid_project(tmp_path, monkeypatch):
     shutil.copyfile(ROOT / "config.example.json", tmp_path / "config.json")
-    (tmp_path / "fmscraper_service.py").write_text("", encoding="utf-8")
+    (tmp_path / "shravana_service.py").write_text("", encoding="utf-8")
     python_path = tmp_path / ".venv" / "bin" / "python"
     python_path.parent.mkdir(parents=True)
     python_path.write_text("#!/bin/sh\n", encoding="utf-8")
@@ -67,7 +67,7 @@ def test_validate_service_setup_validates_json_config(valid_project):
 
 def test_validate_service_setup_rejects_unknown_user(valid_project):
     with pytest.raises(ValueError, match="does not exist"):
-        install_service.validate_service_setup(valid_project, "no-such-fmstreamer-user")
+        install_service.validate_service_setup(valid_project, "no-such-shravana-user")
 
 
 def test_validate_service_setup_rejects_invalid_user_name(valid_project):
@@ -81,9 +81,9 @@ def test_render_unit_uses_selected_project_path(valid_project):
     assert f"WorkingDirectory={valid_project.resolve()}" in rendered
     assert (
         f"ExecStart={valid_project.resolve()}/.venv/bin/python "
-        f"{valid_project.resolve()}/fmscraper_service.py"
+        f"{valid_project.resolve()}/shravana_service.py"
     ) in rendered
-    assert "%h/fmstreamer" not in rendered
+    assert "%h/shravana" not in rendered
 
 
 def test_render_browser_unit_binds_configured_port_to_loopback(valid_project):
@@ -97,9 +97,9 @@ def test_render_browser_unit_binds_configured_port_to_loopback(valid_project):
     assert "--remote-debugging-address=127.0.0.1" in rendered
     assert "--remote-debugging-port=9222" in rendered
     assert 'Environment=HOME="/home/opc"' in rendered
-    assert 'ExecStartPre=/usr/bin/mkdir -p "/home/opc/.cache/fmstreamer"' in rendered
+    assert 'ExecStartPre=/usr/bin/mkdir -p "/home/opc/.cache/shravana"' in rendered
     assert (
-        '--user-data-dir="/home/opc/.cache/fmstreamer/chromium-profile"'
+        '--user-data-dir="/home/opc/.cache/shravana/chromium-profile"'
         in rendered
     )
     assert "%h" not in rendered
@@ -114,7 +114,7 @@ def test_render_browser_unit_quotes_home_directory_with_spaces(valid_project):
 
     assert 'Environment=HOME="/home/service account"' in rendered
     assert (
-        '--user-data-dir="/home/service account/.cache/fmstreamer/chromium-profile"'
+        '--user-data-dir="/home/service account/.cache/shravana/chromium-profile"'
         in rendered
     )
 
@@ -164,7 +164,7 @@ def test_install_action_writes_unit_and_reloads_systemd(valid_project, tmp_path,
         runner=fake_runner,
     )
 
-    assert instance == f"fmstreamer@{getpass.getuser()}.service"
+    assert instance == f"shravana@{getpass.getuser()}.service"
     assert (destination / install_service.UNIT_NAME).is_file()
     assert (destination / install_service.BROWSER_UNIT_NAME).is_file()
     assert calls == [
@@ -229,8 +229,8 @@ def test_enable_and_start_actions_run_expected_commands(
     systemctl_calls = [call for call in calls if "systemctl" in call]
     assert [call[:3] for call in systemctl_calls] == expected_systemctl
     expected_instances = [
-        f"fmstreamer-chromium@{getpass.getuser()}.service",
-        f"fmstreamer@{getpass.getuser()}.service",
+        f"shravana-chromium@{getpass.getuser()}.service",
+        f"shravana@{getpass.getuser()}.service",
     ]
     assert systemctl_calls[1][-2:] == expected_instances
     if action == "start":
@@ -280,8 +280,8 @@ def test_uninstall_stops_disables_removes_unit_and_reloads_systemd(
     )
 
     assert instances == [
-        f"fmstreamer@{getpass.getuser()}.service",
-        f"fmstreamer-chromium@{getpass.getuser()}.service",
+        f"shravana@{getpass.getuser()}.service",
+        f"shravana-chromium@{getpass.getuser()}.service",
     ]
     assert calls == [
         [
@@ -289,8 +289,8 @@ def test_uninstall_stops_disables_removes_unit_and_reloads_systemd(
             "systemctl",
             "disable",
             "--now",
-            f"fmstreamer@{getpass.getuser()}.service",
-            f"fmstreamer-chromium@{getpass.getuser()}.service",
+            f"shravana@{getpass.getuser()}.service",
+            f"shravana-chromium@{getpass.getuser()}.service",
         ],
         ["sudo", "rm", "--", str(unit_file)],
         ["sudo", "rm", "--", str(browser_unit_file)],
@@ -333,13 +333,13 @@ def test_uninstall_handles_legacy_scraper_only_install(tmp_path, monkeypatch):
         runner=fake_runner,
     )
 
-    assert instances == [f"fmstreamer@{getpass.getuser()}.service"]
+    assert instances == [f"shravana@{getpass.getuser()}.service"]
     assert calls[0] == [
         "sudo",
         "systemctl",
         "disable",
         "--now",
-        f"fmstreamer@{getpass.getuser()}.service",
+        f"shravana@{getpass.getuser()}.service",
     ]
     assert not unit_file.exists()
 

@@ -1,4 +1,4 @@
-# FM Radio Stream Scraper
+# Shravana
 
 Capture radio stream URLs from station web pages and record the streams as
 wall-clock-aligned MP3 segments using FFmpeg.
@@ -189,7 +189,7 @@ python3 scripts/install_service.py --start
 
 The browser service uses the port from `cdp_url`, binds CDP to `127.0.0.1`,
 and stores its profile under the service account's
-`~/.cache/fmstreamer/chromium-profile`. When using this installer, `cdp_url`
+`~/.cache/shravana/chromium-profile`. When using this installer, `cdp_url`
 must be an HTTP endpoint on `localhost` or `127.0.0.1` with an explicit port.
 
 The installer uses `sudo` to install system units. The service account
@@ -295,12 +295,12 @@ The service instance name includes the Linux account. For example, when run as
 `ubuntu`, manage it with:
 
 ```bash
-sudo systemctl status fmstreamer@"$USER".service
-sudo systemctl restart fmstreamer@"$USER".service
-sudo systemctl stop fmstreamer@"$USER".service
-sudo journalctl -u fmstreamer@"$USER".service -f
-sudo systemctl status fmstreamer-chromium@"$USER".service
-sudo journalctl -u fmstreamer-chromium@"$USER".service -f
+sudo systemctl status shravana@"$USER".service
+sudo systemctl restart shravana@"$USER".service
+sudo systemctl stop shravana@"$USER".service
+sudo journalctl -u shravana@"$USER".service -f
+sudo systemctl status shravana-chromium@"$USER".service
+sudo journalctl -u shravana-chromium@"$USER".service -f
 ```
 
 The scraper runs continuously under systemd and restarts whenever it exits,
@@ -333,7 +333,7 @@ To run the same checks locally, install the development dependencies and run:
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
-.venv/bin/python -m compileall -q fmscraper.py fmscraper_service.py systemd_guard.py settings.py scripts systemd tests
+.venv/bin/python -m compileall -q shravana.py shravana_service.py systemd_guard.py settings.py scripts systemd tests
 .venv/bin/python -c "from settings import load_config; load_config('config.example.json')"
 .venv/bin/ruff check .
 .venv/bin/pytest -q
@@ -346,12 +346,12 @@ each run and uses pip caching to reduce download time.
 
 ## Code flow
 
-The supported entry point is `fmscraper_service.py`; it runs the recording
-workflow and accepts starts only from an `fmstreamer@<user>.service` systemd
-unit. `fmscraper.py` is retained as a fallback copy and also rejects launches
+The supported entry point is `shravana_service.py`; it runs the recording
+workflow and accepts starts only from an `shravana@<user>.service` systemd
+unit. `shravana.py` is retained as a fallback copy and also rejects launches
 outside that service.
 
-1. The systemd-only entry point `fmscraper_service.py` loads `config.json`,
+1. The systemd-only entry point `shravana_service.py` loads `config.json`,
    validates required settings and stream definitions, and resolves optional
    URL-refresh and capture-gap settings.
 2. `main()` parses `--capture-now` and `--start-at`, rejects overlapping

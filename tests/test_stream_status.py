@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from fmscraper_service import (
+from shravana_service import (
     count_recorded_files,
     initialize_recording_file_count,
     print_stream_status,
@@ -40,7 +40,7 @@ def test_status_line_includes_per_stream_file_count(tmp_path, monkeypatch, capsy
     (tmp_path / "281126" / "StationA").mkdir(parents=True)
     (tmp_path / "281126" / "StationA" / "2300_281126.mp3").touch()
     (tmp_path / "281126" / "StationA" / "2315_281126.mp3").touch()
-    monkeypatch.setattr("fmscraper_service.BASE_OUTPUT_DIR", str(tmp_path), raising=False)
+    monkeypatch.setattr("shravana_service.BASE_OUTPUT_DIR", str(tmp_path), raising=False)
     status = {
         "process": None,
         "url": "OK",
@@ -49,7 +49,7 @@ def test_status_line_includes_per_stream_file_count(tmp_path, monkeypatch, capsy
         "stopped_reason": "Configured pause",
     }
     initialize_recording_file_count("StationA", status)
-    monkeypatch.setattr("fmscraper_service.STREAM_STATUS", {"StationA": status})
+    monkeypatch.setattr("shravana_service.STREAM_STATUS", {"StationA": status})
     print_stream_status()
 
     output = capsys.readouterr().out
@@ -61,7 +61,7 @@ def test_status_line_includes_per_stream_file_count(tmp_path, monkeypatch, capsy
 def test_status_counts_currently_open_segment_file(tmp_path, monkeypatch, capsys):
     stream_dir = tmp_path / "281126" / "StationA"
     stream_dir.mkdir(parents=True)
-    monkeypatch.setattr("fmscraper_service.BASE_OUTPUT_DIR", str(tmp_path), raising=False)
+    monkeypatch.setattr("shravana_service.BASE_OUTPUT_DIR", str(tmp_path), raising=False)
     status = {
         "process": SimpleNamespace(poll=lambda: None, pid=123),
         "url": "OK",
@@ -70,7 +70,7 @@ def test_status_counts_currently_open_segment_file(tmp_path, monkeypatch, capsys
         "stopped_reason": "",
     }
     initialize_recording_file_count("StationA", status)
-    monkeypatch.setattr("fmscraper_service.STREAM_STATUS", {"StationA": status})
+    monkeypatch.setattr("shravana_service.STREAM_STATUS", {"StationA": status})
     active_segment = stream_dir / "2315_281126.mp3"
     active_segment.touch()
     print_stream_status()

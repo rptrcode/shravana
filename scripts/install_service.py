@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate or install the FM Streamer systemd service for a Linux account."""
+"""Validate or install the Shravana systemd service for a Linux account."""
 
 import argparse
 import getpass
@@ -14,13 +14,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-UNIT_TEMPLATE = PROJECT_ROOT / "systemd" / "fmstreamer@.service"
-BROWSER_UNIT_TEMPLATE = PROJECT_ROOT / "systemd" / "fmstreamer-chromium@.service"
+UNIT_TEMPLATE = PROJECT_ROOT / "systemd" / "shravana@.service"
+BROWSER_UNIT_TEMPLATE = PROJECT_ROOT / "systemd" / "shravana-chromium@.service"
 SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
-UNIT_NAME = "fmstreamer@.service"
-BROWSER_UNIT_NAME = "fmstreamer-chromium@.service"
-INSTANCE_PREFIX = "fmstreamer@"
-BROWSER_INSTANCE_PREFIX = "fmstreamer-chromium@"
+UNIT_NAME = "shravana@.service"
+BROWSER_UNIT_NAME = "shravana-chromium@.service"
+INSTANCE_PREFIX = "shravana@"
+BROWSER_INSTANCE_PREFIX = "shravana-chromium@"
 
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -83,7 +83,7 @@ def validate_service_setup(project_dir, service_user, browser_binary=None):
         raise ValueError(f"Linux service account does not exist: {service_user}") from error
 
     required_paths = (
-        project_dir / "fmscraper_service.py",
+        project_dir / "shravana_service.py",
         project_dir / ".venv" / "bin" / "python",
         project_dir / "config.json",
         UNIT_TEMPLATE,
@@ -108,8 +108,8 @@ def render_unit(project_dir):
     """Render the checked-in unit template with the selected project path."""
     template = UNIT_TEMPLATE.read_text(encoding="utf-8")
     project_dir = str(Path(project_dir).expanduser().resolve())
-    rendered = template.replace("%h/fmstreamer", project_dir)
-    if "%h/fmstreamer" in rendered:
+    rendered = template.replace("%h/shravana", project_dir)
+    if "%h/shravana" in rendered:
         raise ValueError("Could not replace the project path in the systemd template.")
     return rendered
 
@@ -128,9 +128,9 @@ def render_browser_unit(browser_binary, cdp_port, service_home):
         "@CHROMIUM_BINARY@": binary,
         "@CDP_PORT@": str(cdp_port),
         "@SERVICE_HOME@": quote_argument(service_home),
-        "@CACHE_DIR@": quote_argument(service_home / ".cache/fmstreamer"),
+        "@CACHE_DIR@": quote_argument(service_home / ".cache/shravana"),
         "@PROFILE_DIR@": quote_argument(
-            service_home / ".cache/fmstreamer/chromium-profile"
+            service_home / ".cache/shravana/chromium-profile"
         ),
     }
     rendered = template
@@ -183,7 +183,7 @@ def install_service(
             with tempfile.NamedTemporaryFile(
                 mode="w",
                 encoding="utf-8",
-                prefix="fmstreamer-",
+                prefix="shravana-",
                 suffix=".service",
                 delete=False,
             ) as unit_file:

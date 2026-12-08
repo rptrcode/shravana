@@ -15,6 +15,7 @@ __pycache__/
 /fm_archive/
 /recordings/
 *.mp3
+/shravana_logs_*
 /fmscraper_logs_*
 /.venv/
 /venv/
@@ -24,4 +25,6 @@ __pycache__/
 /1
 /copy_cmds
 /migrate_mp3_filenames.py
+/mp3_merge.json
+/mp3_splicer.py
 /pause.txt

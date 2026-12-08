@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from fmscraper_service import get_current_pause_state, parse_pause_intervals
+from shravana_service import get_current_pause_state, parse_pause_intervals
 
 
 def test_parse_pause_intervals():

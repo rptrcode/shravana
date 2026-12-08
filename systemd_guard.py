@@ -2,8 +2,8 @@
 
 from pathlib import Path, PurePosixPath
 
-SYSTEMD_SERVICE_UNIT_PREFIX = "fmstreamer@"
-SYSTEMD_SERVICE_NAME = "fmstreamer@<user>.service"
+SYSTEMD_SERVICE_UNIT_PREFIX = "shravana@"
+SYSTEMD_SERVICE_NAME = "shravana@<user>.service"
 SYSTEMD_CGROUP_PATH = Path("/proc/self/cgroup")
 
 

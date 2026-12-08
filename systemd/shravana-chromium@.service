@@ -1,8 +1,8 @@
 [Unit]
-Description=FM Streamer Chromium CDP browser for %i
+Description=Shravana Chromium CDP browser for %i
 Wants=network-online.target
 After=network-online.target
-PartOf=fmstreamer@%i.service
+PartOf=shravana@%i.service
 
 [Service]
 Type=simple

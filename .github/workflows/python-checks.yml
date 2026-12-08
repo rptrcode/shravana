@@ -34,7 +34,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
 
       - name: Compile Python files
-        run: python -m compileall -q fmscraper.py fmscraper_service.py systemd_guard.py settings.py scripts systemd tests
+        run: python -m compileall -q shravana.py shravana_service.py systemd_guard.py settings.py scripts systemd tests
 
       - name: Validate example configuration
         run: python -c "from settings import load_config; load_config('config.example.json')"
