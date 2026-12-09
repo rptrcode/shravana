@@ -1,4 +1,4 @@
-# Shravana
+# ಶ್ರವಣ (Shravana)
 
 Capture radio stream URLs from station web pages and record the streams as
 wall-clock-aligned MP3 segments using FFmpeg.
@@ -6,6 +6,7 @@ wall-clock-aligned MP3 segments using FFmpeg.
 ## Table of contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Configuration](#configuration)
