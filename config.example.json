@@ -10,7 +10,6 @@
   "capture_retry_delay_seconds": 60,
   "page_navigation_timeout_ms": 60000,
   "play_button_timeout_ms": 15000,
-  "audio_bitrate": "192k",
   "loglevel": "error",
   "capture_timeout": 20,
   "streams": [

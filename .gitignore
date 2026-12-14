@@ -14,6 +14,7 @@ __pycache__/
 # Recording output and runtime files
 /recordings/
 *.mp3
+*.m4a
 /shravana_logs_*
 
 # Virtual environments and caches

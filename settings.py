@@ -17,7 +17,6 @@ REQUIRED_KEYS = {
     "page_navigation_timeout_ms",
     "play_button_timeout_ms",
     "status_refresh_seconds",
-    "audio_bitrate",
     "loglevel",
     "capture_timeout",
     "streams",

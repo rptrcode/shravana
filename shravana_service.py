@@ -11,7 +11,7 @@ Top-level flow:
    applies the configured gap and pause checks.
 5. capture_m3u8_for_stream() opens an isolated browser context, clicks the play control, watches
    network requests for an M3U8 URL, and closes the page/context.
-6. start_ffmpeg_recording()/stop_ffmpeg_recording() manage segment MP3 recording and process logs.
+6. start_ffmpeg_recording()/stop_ffmpeg_recording() manage segmented M4A recording and process logs.
 """
 
 import argparse
@@ -51,7 +51,7 @@ def log_lifecycle_event(event, stream_name, **fields):
 
 
 def get_recorded_file_paths(stream_name, output_dir=None):
-    """Return MP3 file paths for one stream across all date folders."""
+    """Return M4A file paths for one stream across all date folders."""
     output_root = os.fspath(output_dir if output_dir is not None else BASE_OUTPUT_DIR)
     if not os.path.isdir(output_root):
         return set()
@@ -69,7 +69,7 @@ def get_recorded_file_paths(stream_name, output_dir=None):
                     entry.path
                     for entry in stream_entries
                     if entry.is_file(follow_symlinks=False)
-                    and entry.name.endswith(".mp3")
+                    and entry.name.endswith(".m4a")
                 )
     return files
 
@@ -81,7 +81,7 @@ def initialize_recording_file_count(stream_name, status, output_dir=None):
 
 
 def count_recorded_files(stream_name, status, output_dir=None):
-    """Track newly created MP3 files and return this run's cumulative file count."""
+    """Track newly created M4A files and return this run's cumulative file count."""
     new_files = get_recorded_file_paths(stream_name, output_dir) - status["files_at_start"]
     status["files_recorded_this_run"].update(new_files)
     return len(status["files_recorded_this_run"])
@@ -485,7 +485,7 @@ async def stop_ffmpeg_recording(stream_name, process, log_task, reason):
         except ProcessLookupError:
             pass
         try:
-            await asyncio.to_thread(process.wait, timeout=3)
+            await asyncio.to_thread(process.wait, timeout=10)
         except subprocess.TimeoutExpired:
             log("FFmpeg did not stop gracefully; forcing it to exit.", stream=stream_name)
             try:
@@ -504,32 +504,39 @@ async def stop_ffmpeg_recording(stream_name, process, log_task, reason):
     update_stream_status(stream_name, process=None, stopped_reason=reason)
 
 
-def start_ffmpeg_recording(stream_name, m3u8_url):
-    """Spawn FFmpeg for an M3U8 URL, segment MP3 output, and its stderr logging task."""
-    current_output_dir = get_current_hourly_dir(stream_name)
-    output_pattern = os.path.join(
-        current_output_dir,
-        "%H%M_%d%m%y.mp3",
-    )
-    cmd = [
+def build_ffmpeg_command(m3u8_url, output_pattern, log_level, segment_time):
+    """Build the FFmpeg command to remux an HLS AAC stream into segmented M4A files."""
+    return [
         "ffmpeg",
         "-nostdin",
-        "-loglevel", LOG_LEVEL,
+        "-loglevel", log_level,
         "-hide_banner",
         "-reconnect", "1",
         "-reconnect_streamed", "1",
         "-reconnect_delay_max", "5",
         "-i", m3u8_url,
         "-vn",
-        "-acodec", "libmp3lame",
-        "-b:a", AUDIO_BITRATE,
+        "-c:a", "copy",
+        "-bsf:a", "aac_adtstoasc",
         "-f", "segment",
-        "-segment_time", SEGMENT_TIME,
+        "-segment_time", str(segment_time),
         "-segment_atclocktime", "1",
         "-strftime", "1",
         "-reset_timestamps", "1",
+        "-segment_format", "mp4",
+        "-segment_format_options", "movflags=+faststart",
         output_pattern,
     ]
+
+
+def start_ffmpeg_recording(stream_name, m3u8_url):
+    """Spawn FFmpeg for an M3U8 URL, segment M4A output, and its stderr logging task."""
+    current_output_dir = get_current_hourly_dir(stream_name)
+    output_pattern = os.path.join(
+        current_output_dir,
+        "%H%M_%d%m%y.m4a",
+    )
+    cmd = build_ffmpeg_command(m3u8_url, output_pattern, LOG_LEVEL, SEGMENT_TIME)
     process = subprocess.Popen(
         cmd,
         stderr=subprocess.PIPE,
@@ -619,7 +626,7 @@ async def record_stream_worker(
         while True:
             now = datetime.now()
             output_dir = get_current_hourly_dir(stream_name)
-            output_name = now.strftime("%H%M_%d%m%y.mp3")
+            output_name = now.strftime("%H%M_%d%m%y.m4a")
             output_path = os.path.join(output_dir, output_name)
             if not os.path.exists(output_path):
                 break
@@ -910,7 +917,6 @@ async def main():
     global STATUS_REFRESH_SECONDS
     global URL_REFRESH_INTERVAL_HOURS
     global URL_CAPTURE_GAP_SECONDS
-    global AUDIO_BITRATE
     global LOG_LEVEL
     global CAPTURE_TIMEOUT
     global STREAMS
@@ -938,7 +944,6 @@ async def main():
     STATUS_REFRESH_SECONDS = config["status_refresh_seconds"]
     URL_REFRESH_INTERVAL_HOURS = config["url_refresh_interval_hours"]
     URL_CAPTURE_GAP_SECONDS = config["url_capture_gap_seconds"]
-    AUDIO_BITRATE = config["audio_bitrate"]
     LOG_LEVEL = config["loglevel"]
     CAPTURE_TIMEOUT = config["capture_timeout"]
     STREAMS = config["streams"]

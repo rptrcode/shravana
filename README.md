@@ -1,7 +1,7 @@
 # ಶ್ರವಣ (Shravana)
 
 Capture radio stream URLs from station web pages and record the streams as
-wall-clock-aligned MP3 segments using FFmpeg.
+wall-clock-aligned M4A (AAC stream copy) segments using FFmpeg.
 
 ## Table of contents
 
@@ -60,7 +60,7 @@ aligned to local clock boundaries.
 
 ## Screenshots
 
-The status table shows recording streams and the number of MP3 files created
+The status table shows recording streams and the number of M4A files created
 during the current service run:
 
 ![Active stream status table](docs/images/stream-status-active.png)
@@ -79,7 +79,7 @@ and the pause reason displayed:
 - The `playwright` Python package.
 - Chrome or Chromium installed on the host. The installer checks for an
   executable but does not install browser packages.
-- `ffmpeg` (with the `libmp3lame` encoder) available on `PATH`.
+- `ffmpeg` available on `PATH`.
 - A station page with a visible player control matching `#play_pause_button`
   that causes an `.m3u8` request when clicked.
 
@@ -233,7 +233,6 @@ your local `config.json` take effect at startup.
 | `page_navigation_timeout_ms` | Maximum page navigation wait in milliseconds. |
 | `play_button_timeout_ms` | Maximum wait for the player button to become visible, in milliseconds. |
 | `capture_timeout` | Maximum time, in seconds, to wait for an `.m3u8` request after starting playback. |
-| `audio_bitrate` | MP3 audio bitrate passed to FFmpeg. |
 | `loglevel` | FFmpeg log level. |
 | `streams` | Stream definitions. Each entry requires `name` and `page_url`; `pause_time` is optional. |
 
@@ -250,10 +249,10 @@ Intervals can cross midnight; for example, `2315:0550` pauses from 23:15 until
 Recordings are stored under:
 
 ```text
-<output_dir>/<DDMMYY>/<stream_name>/<HHMM>_<DDMMYY>.mp3
+<output_dir>/<DDMMYY>/<stream_name>/<HHMM>_<DDMMYY>.m4a
 ```
 
-For example, `./recordings/251126/Example_Station/1439_251126.mp3`.
+For example, `./recordings/251126/Example_Station/1439_251126.m4a`.
 Filenames do not include a per-run session ID. If the file for the current
 minute already exists, the worker waits until the next minute boundary and
 checks the candidate filename again. Otherwise it starts recording without
@@ -281,7 +280,7 @@ The status table prints once at startup and then every `status_refresh_seconds`
 (300 seconds with the example configuration). It includes each stream's
 captured-URL state, whether FFmpeg is active, its PID when active, the next
 scheduled action and time, and the reason recording is stopped when
-applicable. The `Files` column counts `.mp3` files created for each stream
+applicable. The `Files` column counts `.m4a` files created for each stream
 during the current service run, including a segment FFmpeg is actively writing.
 Files already present when the service starts are excluded; the count resets
 when the service starts again.
@@ -371,9 +370,10 @@ outside that service.
 7. The worker compares the complete captured URL with the URL currently used
    for recording. An unchanged URL keeps FFmpeg running; a changed URL stops
    the old process and starts a new one.
-8. `start_ffmpeg_recording()` launches FFmpeg with wall-clock-aligned MP3
-   segments. Recording and URL state continue independently until a pause,
-   process failure, or systemd stopping the service ends the run.
+8. `start_ffmpeg_recording()` launches FFmpeg with wall-clock-aligned M4A
+   segments (lossless AAC copy with `movflags=+faststart`). Recording and URL
+   state continue independently until a pause, process failure, or systemd
+   stopping the service ends the run.
 9. Cleanup cancels worker and status tasks, stops FFmpeg processes gracefully,
    and rejects any pending URL captures.
 
@@ -397,7 +397,7 @@ outside that service.
 | `await_unless_paused()` | Runs a browser operation and cancels it if a pause begins. |
 | `capture_m3u8_for_stream()` | Discovers one M3U8 URL through Chromium CDP and cleans up its context. |
 | `stop_ffmpeg_recording()` | Stops one FFmpeg process, drains stderr logging, and records the reason. |
-| `start_ffmpeg_recording()` | Starts segmented MP3 recording for a captured M3U8 URL. |
+| `start_ffmpeg_recording()` | Starts segmented M4A (AAC copy) recording for a captured M3U8 URL. |
 | `record_stream_worker()` | Owns one stream's URL refresh, retry, pause, recording, and recovery loop. |
 | `report_unexpected_exit()` | Handles an exited FFmpeg process and schedules URL re-capture. |
 | `launch_recording()` | Checks duplicate output names and starts FFmpeg when ready. |

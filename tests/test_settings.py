@@ -18,6 +18,7 @@ def test_example_config_is_valid():
     assert config["capture_interval_minutes"] == 15
     assert config["url_refresh_interval_hours"] == 3
     assert config["url_capture_gap_seconds"] == 120
+    assert "audio_bitrate" not in config
     assert config["streams"]
 
 
